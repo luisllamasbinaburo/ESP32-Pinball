@@ -84,64 +84,133 @@ void Scene::bar(int x,int y,int u,int v,int r,Color c) {
     for(int i=0;i<=n;i++) oval(x+(u-x)*i/n,y+(v-y)*i/n,r,r,c);
 }
 void Scene::draw() {
-    Color cyan=rgb(49,245,249),pink=rgb(255,43,146),amber=rgb(255,191,56);
-    Color navy=rgb(9,8,35);
-    box(0,0,W,H,navy);
-    for(int y=26;y<H;y++) box(6,y,123,1,rgb(17+y/9,11,45+y/9));
-    for(int x=-220;x<260;x+=18) {
-        line(x,26,x+110,239,rgb(62,23,87));
-        line(x,26,x-110,239,rgb(62,23,87));
+    const Color ink=rgb(7,22,32),felt=rgb(10,62,69),teal=rgb(33,162,150);
+    const Color brass=rgb(181,113,49),gold=rgb(255,194,81),ivory=rgb(255,238,187);
+    const Color cherry=rgb(211,43,51),wine=rgb(87,23,36),slate=rgb(62,94,105);
+    const Color stripe=rgb(29,98,97);
+    // Screen-printed playfield, pinstripes and brass side trim.
+    box(0,0,W,H,ink);
+    for(int y=24;y<H;y++) box(6,y,123,1,mix(felt,ink,abs(y-94)));
+    auto star=[&](int x,int y,int r,Color c) {
+        for(int i=-r;i<=r;i++) {
+            int w=(r-abs(i))*(r-abs(i))/(r*2);
+            box(x-w,y+i,2*w+1,1,c);
+        }
+        line(x-r,y,x+r,y,c);
+    };
+    for(int i=0;i<42;i++)
+        star(15+hash(i+1)%105,48+hash(i+23)%143,i%3+1,stripe);
+    for(int s:{-1,1}) {
+        int edge=67+s*61;
+        box(edge-2,26,5,151,brass);
+        box(edge-1,26,2,151,ivory);
+        line(edge-5*s,55,edge-5*s,172,teal);
+        for(int j=0;j<3;j++) {
+            int x=67+s*(56-j*3);
+            line(x,77,x,102+j*3,stripe);
+            line(x,102+j*3,67+s*25,130,stripe);
+        }
+        for(int j=0;j<12;j++) {
+            int y=53+10*j;
+            box(65+s*65,y-2,4,5,ink);
+            box(66+s*65,y-1,2,3,(j+tick_/19)%4?brass:ivory);
+        }
+        for(int j=0;j<3;j++) {
+            line(67+s*(54-j*4),175,67+s*31,198-j*4,brass);
+            line(67+s*(54-j*4),176,67+s*31,199-j*4,gold);
+        }
+        line(67+s*61,184,67+s*34,211,teal);
+        line(67+s*61,187,67+s*34,214,stripe);
     }
-    box(5,24,125,2,pink);
-    box(4,25,3,155,cyan); box(128,25,3,155,cyan);
-    for(int i=0;i<18;i++) {
-        Color c=(i+tick_/20)%4?rgb(82,40,111):amber;
-        box(1,32+i*8,2,4,c); box(132,32+i*8,2,4,c);
+    box(5,24,125,2,brass);
+    box(6,25,123,1,ivory);
+    // The five chase lamps sit in individual brass sockets.
+    for(int i=0;i<5;i++) {
+        int x=39+i*14,y=39+abs(i-2)*2;
+        bool on=(tick_/25)%5==unsigned(i);
+        oval(x,y,6,6,ink); oval(x,y,5,5,brass);
+        oval(x,y,4,4,on?gold:wine); oval(x,y-1,3,3,on?ivory:cherry);
+        dot(x-1,y-2,65535);
     }
     for(auto r:rails) {
-        bar(r.x,r.y,r.u,r.v,3,rgb(118,19,110));
-        bar(r.x,r.y,r.u,r.v,2,pink);
-        line(r.x,r.y,r.u,r.v,65535);
+        bar(r.x,r.y+2,r.u,r.v+2,4,ink);
+        bar(r.x,r.y,r.u,r.v,3,brass);
+        bar(r.x,r.y-1,r.u,r.v-1,2,ivory);
+        line(r.x,r.y-1,r.u,r.v-1,cherry);
+        for(int i:{0,1}) oval(i?r.u:r.x,(i?r.v:r.y)-1,1,1,ink);
     }
+    // Raised enamel bumpers with metal rims, inset scoring discs and flash rings.
     for(int i=0;i<5;i++) {
-        auto p=posts[i]; int r=p.r;
-        Color c=i==2?pink:i>2?amber:cyan;
-        for(int j=6;j>0;j--) oval(p.x,p.y,r+j,r+j,mix(navy,c,(7-j)*(lights_[i]?34:12)));
-        oval(p.x,p.y,r,r,lights_[i]?65535:c);
-        oval(p.x,p.y,r-2,r-2,navy);
-        oval(p.x,p.y,r-4,r-4,lights_[i]?c:mix(navy,c,110));
-        if(i<3) text(p.x-5,p.y-2,i==2?"250":"100",65535);
-        else oval(p.x,p.y,2,2,65535);
+        auto p=posts[i];
+        int x=p.x,y=p.y,r=p.r;
+        bool lit=lights_[i]>0;
+        Color enamel=i==2?teal:cherry;
+        oval(x,y+3,r+3,r+3,ink);
+        if(lit) for(int j=6;j>0;j--)
+            oval(x,y,r+j,r+j,mix(felt,gold,(7-j)*lights_[i]));
+        oval(x,y,r+2,r+2,brass);
+        oval(x,y-1,r+1,r+1,ivory);
+        oval(x,y,r,r,ink);
+        oval(x,y,r-1,r-1,lit?gold:enamel);
+        oval(x,y-1,r-3,r-3,lit?ivory:mix(enamel,ivory,64));
+        oval(x,y,r-4,r-4,lit?ivory:ink);
+        if(i<3) text(x-5,y-2,i==2?"250":"100",lit?wine:ivory);
+        else star(x,y,3,lit?wine:gold);
+        box(x-3,y-r+2,6,1,ivory);
     }
-    for(int i=0;i<5;i++) {
-        int x=39+i*14;
-        oval(x,42,4,4,(tick_/25)%5==unsigned(i)?65535:amber);
+    // Winged star emblem, with a descending row of guide lamps.
+    for(int s:{-1,1}) {
+        for(int i=0;i<3;i++) {
+            int y=141+i*5;
+            for(int j=0;j<3;j++) line(67+s*10,y+j,67+s*(28-5*i),y-6+j,i==1?gold:ivory);
+        }
+        star(67+s*19,164,3,gold);
+        star(67+s*13,57,3,ivory);
     }
+    oval(67,145,12,12,brass); oval(67,145,11,11,ivory);
+    oval(67,145,10,10,cherry);
+    star(67,145,8,gold); star(67,145,5,ivory);
     for(int i=0;i<3;i++) {
-        int y=146+i*9;
-        Color c=tick_/20%3==unsigned(2-i)?cyan:pink;
-        line(56,y+5,67,y,c); line(67,y,78,y+5,c);
+        int y=163+i*7;
+        Color c=tick_/20%3==unsigned(2-i)?ivory:teal;
+        for(int j=0;j<3;j++) {
+            line(60,y+3+j,67,y+j,c); line(67,y+j,74,y+3+j,c);
+        }
     }
+    // Tapered ivory flippers with scarlet rubbers.
     for(int i=0;i<2;i++) {
-        int pivot=i?99:35,x=pivot+(i?-25:25),y=215-int(24*flip_[i]);
-        bar(pivot,203,x,y,4,cyan);
-        bar(pivot,203,x,y,2,65535);
-        oval(pivot,203,2,2,navy);
+        int pivot=i?99:35,s=i?-1:1,dy=12-int(24*flip_[i]);
+        for(int pass=0;pass<3;pass++) for(int j=0;j<=25;j++) {
+            int r=6-j/10-pass;
+            oval(pivot+s*j,203+dy*j/25+(pass==0?2:0),r,r,pass==0?ink:pass==1?cherry:ivory);
+        }
+        oval(pivot,203,3,3,brass); oval(pivot,203,2,2,ink); dot(pivot-1,202,65535);
     }
+    box(0,223,W,17,ink);
+    box(4,225,127,1,brass);
+    for(int x:{15,25,109,119}) star(x,232,3,gold);
+    text(32,230,"S T A R   C L U B",ivory);
     char score[16];
     snprintf(score,sizeof(score),"%06d",score_%1000000);
-    text(7,7,score,amber,2);
-    for(int i=0;i<3;i++) oval(97+i*12,11,4,4,i<lives_?cyan:rgb(56,40,83));
+    text(8,3,"SCORE",teal);
+    text(8,10,score,gold,2);
+    text(91,3,"BALLS",teal);
+    for(int i=0;i<3;i++) {
+        int x=94+i*13;
+        oval(x,15,4,4,i<lives_?brass:slate);
+        if(i<lives_) oval(x-1,14,3,3,ivory);
+    }
     if(!lives_) {
-        box(20,103,95,32,navy);
-        text(32,109,"GAME OVER",pink,2);
-        text(39,124,"HOLD A AND B",65535);
+        box(19,102,97,34,gold); box(20,103,95,32,ink);
+        text(32,109,"GAME OVER",ivory,2);
+        text(43,124,"HOLD A AND B",gold);
     } else if(!wait_) {
         int x=int(x_),y=int(y_);
-        oval(x+1,y+2,5,5,navy);
-        oval(x,y,4,4,rgb(133,164,203));
-        oval(x-1,y-1,3,3,65535);
-        dot(x-2,y-2,cyan);
+        oval(x+1,y+2,5,5,ink);
+        oval(x,y,4,4,rgb(133,167,197));
+        oval(x,y-1,3,3,65535);
+        box(x-3,y+1,7,1,slate);
+        box(x-1,y+2,3,1,65535);
     }
 }
 }

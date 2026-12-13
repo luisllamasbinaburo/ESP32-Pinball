@@ -1,8 +1,8 @@
 # ESP32-Pinball
 
-An original neon pinball game for ESP32 with two independent flippers, illuminated bumpers and three balls.
+Star Club is a vintage-style pinball game for ESP32 with two independent flippers, illuminated bumpers and three balls.
 
-<p align="center"><img src="docs/images/demo.gif" width="275" alt="An original neon pinball game for ESP32 with two independent flippers, illuminated bumpers and three balls."></p>
+<p align="center"><img src="docs/images/demo.gif" width="275" alt="Star Club is a vintage-style pinball game for ESP32 with two independent flippers, illuminated bumpers and three balls."></p>
 
 ![ESP32](https://img.shields.io/badge/platform-ESP32-blue)
 ![M5StickC Plus](https://img.shields.io/badge/device-M5StickC%20Plus-orange)
